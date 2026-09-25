@@ -1,0 +1,119 @@
+# EVOLUTION LAB
+
+[日本語](README.md) | English
+
+[**Open the app**](https://inthecradle.github.io/evolution-lab/) · [GitHub repository](https://github.com/inthecradle/evolution-lab)
+
+**Change the fitness landscape. Follow the evolutionary gradient. Explore the limits of an approximation.**
+
+An educational web app for exploring the fitness model associated with Tomabechi Theorem 12 through synchronized equations, landscapes, curves, and trajectories. Adjust abstraction, capacities, benefit weights, and costs to observe how fitness changes and where a low-abstraction approximation remains useful.
+
+Part of the **COGNITIVE DYNAMICS SERIES**, alongside [LYAPUNOV LAB](https://inthecradle.github.io/lyapunov-lab/). Built with React, TypeScript, Vite, SVG, and KaTeX. All calculations and rendering run in the browser; no API key or backend is required.
+
+The application interface is currently in Japanese. This README provides an English introduction and usage guide.
+
+## Features
+
+- Compare the full fitness model with an educational approximation that omits four benefit terms
+- View separate contributions from sharing, group benefits, presence, symbolic culture, and costs
+- Adjust α, ρ, σ, benefit weights, cost coefficients, and the mobility matrix M
+- Explore a 2D fitness landscape with contours, gradient and velocity vectors, and trajectories
+- Rotate a 3D coordinate space whose axes are α, ρ, and σ, with fitness F represented by color
+- Play, pause, and reset the gradient flow, synchronized with F(t) and its tangent
+- Inspect marginal benefits, marginal costs, and the conditions for nondecreasing fitness
+- Try presets that weaken the approximation, increase costs, or reverse the gradient flow
+- Switch between intuition, mathematics, and proof modes, with learning navigation, step-by-step proof playback, and comprehension questions
+- Use mobile layouts and keyboard controls for sliders and state points
+
+## Using the app
+
+Start with “Low abstraction” (低抽象度), then move the α slider while comparing the two curves and contribution bars. Adjust ρ, σ, or benefit weights to see how the omitted terms affect the approximation.
+
+| Coordinate | Meaning                                  |
+| ---------- | ---------------------------------------- |
+| α          | Abstraction level / abstraction capacity |
+| ρ          | Presence-generation capacity             |
+| σ          | Symbolic-culture-generation capacity     |
+
+The three sliders are independent. Drag the point on the comparison curve horizontally to change α, or drag the point on the 2D landscape to change α and ρ. Focus a point and use the arrow keys to move it. Selecting an equation term or a diagram element highlights the corresponding visualization and explanation.
+
+Choose “Observe gradient flow” (勾配流を観察), then press “Play” (再生) to evolve all three coordinates according to `ż = M∇F`. Playback runs at 0.5× speed. The F(t) axis and dF/dt use model evolutionary time. Manually changing coordinates or coefficients starts a new experiment and resets time and trajectory history. On mobile screens, the playback controls sit directly below the landscape.
+
+Here, α denotes abstraction. It is a different variable from the decay rate α used in LYAPUNOV LAB.
+
+## Mathematical model and approximation
+
+Fitness integrates benefits and costs over an evaluation period. This app holds the evolutionary coordinates z fixed during that evaluation and uses a time-independent integrand with T=1. Smooth saturating functions represent benefits, while quadratic functions represent costs. These are concrete choices made to visualize the theorem's structure.
+
+**The low-abstraction approximation is an educational projection.** It omits the four benefit terms Share, G, Pres, and Sym, retaining the base and cost terms. It is neither an independently established formula for selfish-gene theory nor a simulation of gene frequencies or population dynamics.
+
+The shaded band on the comparison chart marks the connected interval from α=0 where the approximation indicator remains at least 90%. This means that the omitted terms account for no more than 10% of the sum of the absolute contributions. Changing weights, ρ, σ, or costs changes the band's width. The indicator is an educational diagnostic, not statistical prediction accuracy or a boundary specified by the theorem.
+
+The marginal-benefit meters compare the additional benefits and costs of increasing a capacity slightly. Their sufficient conditions are distinguished from the actual gradient, which differentiates all terms. With a nondiagonal M, a positive partial derivative does not necessarily imply a positive velocity in that coordinate.
+
+For a gradient flow with positive-definite M, `dF/dt = ∇FᵀM∇F ≥ 0`. Trajectories use RK4 with small integration steps and stop at the boundary if they would leave the displayed domain. A boundary stop does not indicate convergence to a stationary point. Approaching the stationary set requires conditions such as boundedness and forward invariance; reaching a global maximum is not guaranteed unconditionally.
+
+See the [mathematical model documentation](docs/mathematics.md) (Japanese) for the concrete functions, gradients, approximation indicator, numerical method, and assumptions.
+
+## Getting started
+
+Requires Node.js 22.12 or later. Run these commands from the repository root containing `package.json`:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the URL printed in the terminal, usually **http://127.0.0.1:5174/**.
+
+## Validation
+
+```sh
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Unit tests cover analytical gradients, nondecreasing fitness, approach to stationary points, boundary stops, approximation intervals, broken assumptions, and rendering of proof equations. Desktop and mobile browser tests cover synchronized inputs, equation/diagram selection, dragging, playback, proof steps, 3D views, and comprehension questions.
+
+Browser tests serve the previously built `dist` directory under `/evolution-lab/`, checking that assets load correctly from a repository subpath.
+
+## Building and hosting
+
+```sh
+npm run build
+npm run preview
+```
+
+The generated `dist` directory is the static site artifact. It can be hosted on GitHub Pages or another static host. Relative assets (`base: './'`) and navigation within a single page avoid repository-specific asset paths and the need for an SPA 404 fallback.
+
+The [GitHub Actions workflow](.github/workflows/pages.yml) runs unit tests, builds the app, and runs desktop and mobile browser tests on each push to `main`, then deploys to GitHub Pages when all checks pass. Pull requests run the same validation. In the publishing repository, set **Settings → Pages → Source** to **GitHub Actions**.
+
+`node_modules`, `dist`, and browser test output are excluded by `.gitignore`.
+
+## Development layout
+
+```text
+src/App.tsx                         State, controls, and condition monitoring
+src/components/Visualizations.tsx   Landscapes, comparison curves, and time graphs
+src/components/MathToken.tsx        Equation/diagram selection
+src/components/SeriesChrome.tsx     Shared header and footer
+src/model/evolutionModel.ts        Fitness and analytical gradients
+src/model/fitnessTerms.ts          Educational concrete functions
+src/model/approximationModel.ts    Approximation projection and interval detection
+src/model/gradientFlow.ts          Mobility matrix, velocity, and RK4
+src/learning.ts                   Explanations and proof steps
+tests/                            Browser interaction tests
+docs/mathematics.md                Mathematical model documentation (Japanese)
+```
+
+`SeriesChrome.tsx` and `series-chrome.css` are kept identical to their LYAPUNOV LAB counterparts, allowing each app to build independently. Synchronize both copies when changing the shared design.
+
+During development, series links use `http://127.0.0.1:5173/` for LYAPUNOV LAB and `http://127.0.0.1:5174/` for EVOLUTION LAB. Production builds link to EVOLUTION LAB at `https://inthecradle.github.io/evolution-lab/`. To deploy at another URL, override the build-time environment variable `VITE_EVOLUTION_LAB_URL`. The GitHub Actions workflow also sets the published URL explicitly.
+
+## Reference and series
+
+- Hideto Tomabechi, [Tomabechi Theory of Evolution (5-Theorem Edition)](https://tomabechi.jp/TomabechiEvolution5theoremsEN.html), §4, §5, and Appendix A.6
+- [LYAPUNOV LAB — Convergence and stability](https://inthecradle.github.io/lyapunov-lab/)
+- [コーチングの夜明け](https://note.com/dawn_of_coaching) / CognitiveMind Inc.
