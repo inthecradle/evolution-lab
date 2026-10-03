@@ -8,9 +8,20 @@
 
 An educational web app for exploring the fitness model associated with Tomabechi Theorem 12 through synchronized equations, landscapes, curves, and trajectories. Adjust abstraction, capacities, benefit weights, and costs to observe how fitness changes and where a low-abstraction approximation remains useful.
 
-Part of the **COGNITIVE DYNAMICS SERIES**, alongside [LYAPUNOV LAB](https://inthecradle.github.io/lyapunov-lab/). Built with React, TypeScript, Vite, SVG, and KaTeX. All calculations and rendering run in the browser; no API key or backend is required.
+The second installment of the **COGNITIVE DYNAMICS SERIES**. Built with React, TypeScript, Vite, SVG, and KaTeX. All calculations and rendering run in the browser; no API key or backend is required.
 
 The application interface is currently in Japanese. This README provides an English introduction and usage guide.
+
+## COGNITIVE DYNAMICS SERIES
+
+All four installments are published. Explore them by topic, or use each Lab's footer to move between apps. The current Lab is highlighted.
+
+| Release | Lab                                                                   | Theorem | Topic                                                  |
+| ------- | --------------------------------------------------------------------- | ------- | ------------------------------------------------------ |
+| 1       | [LYAPUNOV LAB](https://inthecradle.github.io/lyapunov-lab/)           | 01      | Convergence and stability                              |
+| 2       | [EVOLUTION LAB](https://inthecradle.github.io/evolution-lab/)         | 12      | Fitness and evolutionary gradients                     |
+| 3       | [HJB LAB](https://inthecradle.github.io/hjb-lab/)                     | 08      | Value landscapes and optimal control                   |
+| 4       | [INVERSE LIMIT LAB](https://inthecradle.github.io/inverse-limit-lab/) | 16      | Consistency across abstraction levels and fixed points |
 
 ## Features
 
@@ -90,6 +101,8 @@ The generated `dist` directory is the static site artifact. It can be hosted on 
 
 The [GitHub Actions workflow](.github/workflows/pages.yml) runs unit tests, builds the app, and runs desktop and mobile browser tests on each push to `main`, then deploys to GitHub Pages when all checks pass. Pull requests run the same validation. In the publishing repository, set **Settings → Pages → Source** to **GitHub Actions**.
 
+The footer in the published build links to the live sites for all four Labs.
+
 `node_modules`, `dist`, and browser test output are excluded by `.gitignore`.
 
 ## Development layout
@@ -108,12 +121,9 @@ tests/                            Browser interaction tests
 docs/mathematics.md                Mathematical model documentation (Japanese)
 ```
 
-`SeriesChrome.tsx` and `series-chrome.css` are kept identical to their LYAPUNOV LAB counterparts, allowing each app to build independently. Synchronize both copies when changing the shared design.
-
-During development, series links use `http://127.0.0.1:5173/` for LYAPUNOV LAB and `http://127.0.0.1:5174/` for EVOLUTION LAB. Production builds link to EVOLUTION LAB at `https://inthecradle.github.io/evolution-lab/`. To deploy at another URL, override the build-time environment variable `VITE_EVOLUTION_LAB_URL`. The GitHub Actions workflow also sets the published URL explicitly.
+The header and footer are defined in `src/components/SeriesChrome.tsx` and `series-chrome.css`. Keep `SeriesChrome.tsx` identical across the three React apps: LYAPUNOV LAB, EVOLUTION LAB, and INVERSE LIMIT LAB. Keep `series-chrome.css` identical across all four Labs, including the static HTML app HJB LAB. Each app builds independently; synchronize all applicable copies when changing the shared design.
 
 ## Reference and series
 
 - Hideto Tomabechi, [Tomabechi Theory of Evolution (5-Theorem Edition)](https://tomabechi.jp/TomabechiEvolution5theoremsEN.html), §4, §5, and Appendix A.6
-- [LYAPUNOV LAB — Convergence and stability](https://inthecradle.github.io/lyapunov-lab/)
 - [コーチングの夜明け](https://note.com/dawn_of_coaching) / CognitiveMind Inc.

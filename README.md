@@ -8,7 +8,18 @@
 
 苫米地定理12の適応度モデルを、数式・地形・曲線・軌跡の連動で学ぶ教育用Webアプリです。抽象度や能力、利益とコストの重みを変えながら、適応度がどう変化し、低抽象近似がどの範囲で役立つかを観察できます。
 
-[LYAPUNOV LAB](https://inthecradle.github.io/lyapunov-lab/)と共通の **COGNITIVE DYNAMICS SERIES** の一つです。React・TypeScript・Vite・SVG・KaTeXで構成し、計算と描画はブラウザ内で完結します。APIキーやバックエンドは不要です。
+**COGNITIVE DYNAMICS SERIES** の第2弾です。React・TypeScript・Vite・SVG・KaTeXで構成し、計算と描画はブラウザ内で完結します。APIキーやバックエンドは不要です。
+
+## COGNITIVE DYNAMICS SERIES
+
+公開済みの4作品を、テーマに合わせて試せます。各Labのフッターから他の作品へ移動でき、現在のLabは選択状態で表示します。
+
+| 公開順 | Lab                                                                   | 定理 | テーマ                 |
+| ------ | --------------------------------------------------------------------- | ---- | ---------------------- |
+| 第1弾  | [LYAPUNOV LAB](https://inthecradle.github.io/lyapunov-lab/)           | 01   | 収束と安定性           |
+| 第2弾  | [EVOLUTION LAB](https://inthecradle.github.io/evolution-lab/)         | 12   | 適応度と進化勾配       |
+| 第3弾  | [HJB LAB](https://inthecradle.github.io/hjb-lab/)                     | 08   | 価値地形と最適制御     |
+| 第4弾  | [INVERSE LIMIT LAB](https://inthecradle.github.io/inverse-limit-lab/) | 16   | 抽象階層の整合と固定点 |
 
 ## できること
 
@@ -90,6 +101,8 @@ npm run preview
 
 [GitHub Actionsワークフロー](.github/workflows/pages.yml)で、`main`へのpush時に単体テスト・ビルド・PC／スマートフォンのブラウザテストを実行し、成功後にGitHub Pagesへ自動配信します。Pull Requestでも同じ検証を実行します。配信先リポジトリの「Settings → Pages → Source」は「GitHub Actions」に設定します。
 
+公開ビルドのフッターから、シリーズ4作品の公開サイトへ移動できます。
+
 `node_modules`、`dist`、ブラウザテストの出力は `.gitignore` で除外しています。
 
 ## 開発用の構成
@@ -108,12 +121,9 @@ tests/                            ブラウザ操作の検証
 docs/mathematics.md                数学モデルの説明
 ```
 
-`SeriesChrome.tsx` と `series-chrome.css` はLYAPUNOV LABと同じ内容を保持し、各アプリを独立してビルドできる構成です。共通デザインを変更する場合は両方を同期します。
-
-開発中のシリーズリンクは、LYAPUNOV LABの `http://127.0.0.1:5173/` とEVOLUTION LABの `http://127.0.0.1:5174/` を使います。公開ビルドでは、EVOLUTION LABのリンク先に `https://inthecradle.github.io/evolution-lab/` を使います。別のURLへ配信する場合は、ビルド時の環境変数 `VITE_EVOLUTION_LAB_URL` で変更できます。GitHub Actionsワークフローにも公開URLを明示しています。
+ヘッダーとフッターは `src/components/SeriesChrome.tsx` と `series-chrome.css` に分離しています。`SeriesChrome.tsx` はReact製のLYAPUNOV LAB / EVOLUTION LAB / INVERSE LIMIT LABの3作品で、`series-chrome.css` は静的HTMLのHJB LABを含む4作品で同じ内容を保持します。各アプリを独立してビルドでき、共通デザインを変更するときは該当する全コピーを同期します。
 
 ## 出典・シリーズ
 
 - 苫米地英人『[Tomabechi Theory of Evolution (5-Theorem Edition)](https://tomabechi.jp/TomabechiEvolution5theoremsEN.html)』§4・§5・Appendix A.6
-- [LYAPUNOV LAB — 収束と安定性](https://inthecradle.github.io/lyapunov-lab/)
 - [コーチングの夜明け](https://note.com/dawn_of_coaching) ／ CognitiveMind Inc.
