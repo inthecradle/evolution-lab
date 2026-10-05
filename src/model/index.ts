@@ -1,5 +1,5 @@
 export { defaultParams, insideDomain } from "./types";
-export type { Params, Vec3 } from "./types";
+export type { Params, Sample, Vec3 } from "./types";
 export { fitnessModel, gradient, marginals } from "./evolutionModel";
 export type { FitnessTerms } from "./evolutionModel";
 export {

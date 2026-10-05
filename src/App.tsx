@@ -1,7 +1,9 @@
 import { SeriesHeader, SeriesFooter } from "./components/SeriesChrome";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { useEvolutionSimulation } from "./hooks/useEvolutionSimulation";
+import { ProofPanel } from "./components/ProofPanel";
+import { Quiz } from "./components/Quiz";
 import {
-  advance,
   approximationProjection,
   APPROXIMATION_QUALITY_THRESHOLD,
   defaultParams,
@@ -16,7 +18,6 @@ import {
   FitnessCurveComparison,
   FitnessLandscape,
   FitnessTimeGraph,
-  type Sample,
   type Selection,
 } from "./components/Visualizations";
 import { MathText, MathToken } from "./components/MathToken";
@@ -47,12 +48,6 @@ const termColors = [
 const format = (value: number) =>
   Math.abs(value) < 0.0005 ? "0.000" : value.toFixed(3);
 const signed = (value: number) => `${value > 0 ? "+" : ""}${format(value)}`;
-const sample = (state: Vec3, params: Params, time = 0): Sample => ({
-  state: [...state],
-  time,
-  fitness: fitnessModel(state, params).total,
-  rate: flow(state, params).fitnessRate,
-});
 
 function Slider({
   label,
@@ -93,122 +88,20 @@ function Slider({
   );
 }
 
-function Quiz() {
-  const [answer, setAnswer] = useState<number | null>(null);
-  const [gapAnswer, setGapAnswer] = useState<number | null>(null);
-  const [blanks, setBlanks] = useState<Record<number, string>>({});
-  const questions = [
-    { prompt: "z = ( __ , ρ, σ )", options: ["α", "F", "M"], correct: "α" },
-    { prompt: "ż = M __", options: ["∇F", "F", "C"], correct: "∇F" },
-    { prompt: "dF/dt = ∇Fᵀ __", options: ["M∇F", "−∇F", "z"], correct: "M∇F" },
-    {
-      prompt: "Mが正定値なら dF/dt __ 0",
-      options: ["≥", "<", "="],
-      correct: "≥",
-    },
-    {
-      prompt: "正の偏微分の十分条件：限界利益 __ 限界コスト",
-      options: [">", "<", "="],
-      correct: ">",
-    },
-  ];
-  return (
-    <div className="quiz">
-      <div className="eyebrow">CHECK YOUR UNDERSTANDING</div>
-      <h3>近似は、どの範囲で役立つでしょう。</h3>
-      <p>
-        低い抽象度で、完全モデルと個体・近縁中心のモデルがほぼ同じ予測をする場合、その近似をどう捉えますか。
-      </p>
-      <div className="quiz-options">
-        {[
-          "常に間違い",
-          "その領域では有用な近似になり得る",
-          "完全に同一の理論",
-          "数学では比較できない",
-        ].map((text, index) => (
-          <button
-            key={text}
-            aria-pressed={answer === index}
-            onClick={() => setAnswer(index)}
-          >
-            {String.fromCharCode(65 + index)}. {text}
-          </button>
-        ))}
-      </div>
-      {answer !== null && (
-        <p role="status" className={answer === 1 ? "success" : "warning"}>
-          {answer === 1
-            ? "その通りです。無視した項が十分小さい範囲で、近似が役立ちます。"
-            : "2本が近い領域と離れる領域を見比べてみましょう。有用な近似と、完全に同一の理論は区別できます。"}
-        </p>
-      )}
-      <details>
-        <summary>αを上げた後の問い</summary>
-        <p>ρ・σを固定してαを上げたとき、何が変わりましたか。</p>
-        <div className="quiz-options">
-          {[
-            "無視していた利益項の寄与が大きくなった",
-            "人の善悪が切り替わった",
-          ].map((text, i) => (
-            <button key={text} onClick={() => setGapAnswer(i)}>
-              {text}
-            </button>
-          ))}
-        </div>
-        {gapAnswer !== null && (
-          <p className={gapAnswer === 0 ? "success" : "warning"}>
-            {gapAnswer === 0
-              ? "はい。近似が省略していた情報を、項別バーで確かめられます。"
-              : "ここで変わるのは、モデルの利益とコストの寄与です。価値判断を表すスイッチはありません。"}
-          </p>
-        )}
-      </details>
-      <details>
-        <summary>証明を完成させる · 5問</summary>
-        <div className="fill-questions">
-          {questions.map((q, index) => (
-            <label key={q.prompt}>
-              <span>{q.prompt}</span>
-              <select
-                aria-label={q.prompt}
-                value={blanks[index] ?? ""}
-                onChange={(e) =>
-                  setBlanks({ ...blanks, [index]: e.target.value })
-                }
-              >
-                <option value="">選択</option>
-                {q.options.map((option) => (
-                  <option key={option}>{option}</option>
-                ))}
-              </select>
-              {blanks[index] && (
-                <span
-                  className={
-                    blanks[index] === q.correct ? "success" : "warning"
-                  }
-                >
-                  {blanks[index] === q.correct ? "✓" : "もう一度"}
-                </span>
-              )}
-            </label>
-          ))}
-        </div>
-      </details>
-    </div>
-  );
-}
-
 export default function App() {
-  const [params, setParams] = useState<Params>(() =>
-    structuredClone(defaultParams),
-  );
-  const [history, setHistory] = useState<Sample[]>(() => [
-    sample(initialState, defaultParams),
-  ]);
-  const historyRef = useRef(history);
-  const originRef = useRef<Vec3>([...initialState]);
-  const [running, setRunning] = useState(false);
-  const [boundary, setBoundary] = useState(false);
+  const {
+    params,
+    history,
+    current,
+    running,
+    boundary,
+    setRunning,
+    changeState,
+    changeParams,
+    configure,
+    reset,
+    resetTrajectory,
+  } = useEvolutionSimulation(initialState);
   const [mode, setMode] = useState<Mode>("intuition");
   const [step, setStep] = useState(0);
   const [selected, setSelected] = useState<Selection>("fitness");
@@ -219,7 +112,6 @@ export default function App() {
   const [compactLayout, setCompactLayout] = useState(
     () => window.matchMedia("(max-width: 800px)").matches,
   );
-  const current = history[history.length - 1];
   const state = current.state;
   const terms = fitnessModel(state, params);
   const projection = approximationProjection(state, params);
@@ -229,25 +121,8 @@ export default function App() {
   const localMarginal = marginal.every((item) => item.net > 1e-9);
   const mathVisible = mode !== "intuition";
 
-  function restart(z: Vec3, p: Params = params) {
-    setRunning(false);
-    setBoundary(false);
-    const next = [sample(z, p)];
-    originRef.current = [...z];
-    historyRef.current = next;
-    setHistory(next);
-  }
-  function changeState(z: Vec3) {
-    restart(z);
-  }
-  function changeParams(next: Params) {
-    setParams(next);
-    restart(state, next);
-  }
   function resetAll() {
-    const next = structuredClone(defaultParams);
-    setParams(next);
-    restart(initialState, next);
+    reset();
     setSelected("fitness");
   }
   function select(id: Selection) {
@@ -292,8 +167,7 @@ export default function App() {
       setMode("mathematics");
     }
     if (kind === "reverse") next.experiment = true;
-    setParams(next);
-    restart(z, next);
+    configure(z, next);
   }
 
   useEffect(() => {
@@ -303,49 +177,6 @@ export default function App() {
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-
-  useEffect(() => {
-    if (!running) return;
-    let frame = 0;
-    let last = 0;
-    let accumulated = 0;
-    const tick = (stamp: number) => {
-      if (!last) last = stamp;
-      accumulated += Math.min((stamp - last) / 1000, 0.1);
-      last = stamp;
-      if (accumulated >= 1 / 30) {
-        const h = historyRef.current;
-        const latest = h[h.length - 1];
-        // Half-speed playback; model time and dF/dt retain their original units.
-        const next = advance(
-          latest.state,
-          params,
-          Math.min(accumulated, 0.05) * 0.5,
-        );
-        accumulated = 0;
-        if (next.elapsed > 0) {
-          const updated = [
-            ...h,
-            sample(next.state, params, latest.time + next.elapsed),
-          ].slice(-1800);
-          historyRef.current = updated;
-          setHistory(updated);
-        }
-        if (next.boundary) {
-          setBoundary(true);
-          setRunning(false);
-          return;
-        }
-        if (Math.hypot(...flow(next.state, params).gradient) < 1e-5) {
-          setRunning(false);
-          return;
-        }
-      }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [running, params]);
 
   useEffect(() => {
     if (!proofPlaying) return;
@@ -379,7 +210,6 @@ export default function App() {
     1,
     ...termIds.map((id) => Math.abs(terms[id])),
   );
-  const proof = proofs[proofIndex];
   const playbackControls = (
     <div className="playback-controls" data-testid="playback-controls">
       <div className="playback">
@@ -391,10 +221,7 @@ export default function App() {
         >
           {running ? "Ⅱ 一時停止" : "▶ 再生"}
         </button>
-        <button
-          className="secondary"
-          onClick={() => restart(originRef.current)}
-        >
+        <button className="secondary" onClick={resetTrajectory}>
           ↺ 軌跡をリセット
         </button>
         <output data-testid="time">t = {current.time.toFixed(2)}</output>
@@ -1032,95 +859,21 @@ export default function App() {
       )}
 
       {mode === "proof" && (
-        <section className="panel proof-panel">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">EVOLUTION PROOF ENGINE</span>
-              <h3>条件を確かめながら、一行ずつ。</h3>
-            </div>
-            <button
-              className="primary"
-              onClick={() => {
-                if (proofIndex === proofs.length - 1) setProofIndex(0);
-                setProofPlaying(!proofPlaying);
-                setRunning(!proofPlaying && !boundary && norm >= 1e-5);
-              }}
-            >
-              {proofPlaying ? "Ⅱ 証明を停止" : "▶ PROOF"}
-            </button>
-          </div>
-          <div className="proof-layout">
-            <ol className="proof-list">
-              {proofs.map((p, index) => (
-                <li key={p.title}>
-                  <button
-                    aria-current={proofIndex === index ? "step" : undefined}
-                    onClick={() => {
-                      setProofIndex(index);
-                      setProofPlaying(false);
-                    }}
-                  >
-                    <span>
-                      {index < proofIndex
-                        ? "✓"
-                        : String(index + 1).padStart(2, "0")}
-                    </span>
-                    {p.title}
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <div className="proof-content">
-              <div className="eyebrow">
-                STEP {String(proofIndex + 1).padStart(2, "0")} / 11
-              </div>
-              <h3>{proof.title}</h3>
-              <div className="proof-math">
-                <MathText math={proof.math} />
-              </div>
-              <p>{proof.text}</p>
-              {proofIndex >= 5 && !dynamics.positiveDefinite && (
-                <p className="warning">
-                  CONDITION LOST ·
-                  現在の反勾配設定では、この非減少の結論を適用できません。
-                </p>
-              )}
-              {proofIndex >= 7 && !localMarginal && (
-                <p className="warning">
-                  現在点では、3つの限界利益条件のすべては満たされていません。
-                </p>
-              )}
-              {proofIndex >= 9 && (
-                <p className="warning">
-                  CONDITIONAL ·
-                  許容領域Dが有界なだけでは、前方不変性は保証されません。任意設定での収束は未検証です。
-                </p>
-              )}
-              <div className="proof-controls">
-                <button
-                  className="secondary"
-                  disabled={proofIndex === 0}
-                  onClick={() => {
-                    setProofPlaying(false);
-                    setProofIndex(proofIndex - 1);
-                  }}
-                >
-                  ← 前へ
-                </button>
-                <button
-                  className="secondary"
-                  disabled={proofIndex === proofs.length - 1}
-                  onClick={() => {
-                    setProofPlaying(false);
-                    setProofIndex(proofIndex + 1);
-                  }}
-                >
-                  次へ →
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
+        <ProofPanel
+          proofIndex={proofIndex}
+          proofPlaying={proofPlaying}
+          positiveDefinite={dynamics.positiveDefinite}
+          localMarginal={localMarginal}
+          onSelectStep={(index) => {
+            setProofIndex(index);
+            setProofPlaying(false);
+          }}
+          onTogglePlayback={() => {
+            if (proofIndex === proofs.length - 1) setProofIndex(0);
+            setProofPlaying(!proofPlaying);
+            setRunning(!proofPlaying && !boundary && norm >= 1e-5);
+          }}
+        />
       )}
 
       {mathVisible && (

@@ -7,7 +7,7 @@ import {
   fitnessModel,
   flow,
 } from "../model/index";
-import type { Params, Vec3 } from "../model/index";
+import type { Params, Sample, Vec3 } from "../model/index";
 import "./visualizations.css";
 
 export type Selection =
@@ -27,12 +27,7 @@ export type Selection =
   | "approximation"
   | "state"
   | "base";
-export type Sample = {
-  time: number;
-  state: Vec3;
-  fitness: number;
-  rate: number;
-};
+export type { Sample } from "../model/index";
 type CommonProps = {
   state: Vec3;
   params: Params;

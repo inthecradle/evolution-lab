@@ -1,4 +1,10 @@
 export type Vec3 = [number, number, number];
+export type Sample = {
+  time: number;
+  state: Vec3;
+  fitness: number;
+  rate: number;
+};
 export type Params = {
   weights: [number, number, number, number];
   costs: Vec3;
