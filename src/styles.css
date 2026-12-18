@@ -127,46 +127,6 @@ code {
   margin: auto;
   padding: 0 48px;
 }
-.site-header {
-  height: 90px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-}
-.wordmark {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  font-size: 19px;
-  letter-spacing: 2.4px;
-}
-.wordmark b {
-  font-weight: 400;
-  color: var(--mint);
-}
-.wordmark svg {
-  width: 32px;
-  height: 30px;
-  fill: none;
-  stroke: var(--mint);
-  stroke-width: 1.6;
-}
-.header-caption {
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 2px;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-.header-number {
-  border: 1px solid var(--line);
-  padding: 3px 9px;
-  color: var(--mint);
-  font-size: 13px;
-}
 .hero {
   display: flex;
   justify-content: space-between;
@@ -236,14 +196,6 @@ code {
 .primary:hover:not(:disabled) {
   background: #8eeddb;
   color: #0b2524;
-}
-.hero .primary {
-  letter-spacing: 1.3px;
-  font-size: 11px;
-  width: 255px;
-  display: flex;
-  justify-content: space-between;
-  padding: 14px 18px;
 }
 .secondary {
   background: #14202c;
@@ -437,28 +389,6 @@ code {
 }
 .visual-grid h3 {
   font-size: 15px;
-}
-.landscape-footer {
-  display: flex;
-  gap: 18px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-top: 14px;
-  font-size: 10px;
-  color: var(--muted);
-}
-.landscape-footer > span {
-  margin-left: auto;
-}
-.legend-button {
-  padding: 0;
-  font-size: 10px;
-}
-.yellow {
-  color: var(--yellow);
-}
-.blue {
-  color: var(--blue);
 }
 .purple {
   color: var(--purple);
@@ -1054,12 +984,6 @@ code {
   border-top: 1px solid var(--line);
   font-size: 12px;
 }
-.intro-quiz {
-  margin-bottom: 20px;
-}
-.intro-quiz .quiz {
-  margin-top: 0;
-}
 .fill-questions {
   display: flex;
   flex-direction: column;
@@ -1076,40 +1000,6 @@ code {
   border: 1px solid #334558;
   border-radius: 4px;
   min-width: 90px;
-}
-.step-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 30px 0 45px;
-  gap: 15px;
-}
-.step-footer > span {
-  font-size: 11px;
-  color: var(--muted);
-}
-footer {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: 30px;
-  align-items: start;
-  border-top: 1px solid var(--line);
-  padding: 26px 0 40px;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.9;
-}
-.footer-brand {
-  color: #c3d1df;
-  letter-spacing: 1.2px;
-  white-space: nowrap;
-}
-.footer-brand span {
-  display: block;
-  font-size: 8px;
-  color: var(--muted);
-  letter-spacing: 1.8px;
-  margin-top: 4px;
 }
 .mobile-break {
   display: none;
@@ -1139,9 +1029,6 @@ footer {
   .playback {
     flex-wrap: wrap;
   }
-  .landscape-footer {
-    gap: 12px;
-  }
   .marginal-grid {
     gap: 15px;
   }
@@ -1149,9 +1036,6 @@ footer {
     padding-left: 15px;
   }
   .marginal-equation {
-    font-size: 9px;
-  }
-  .header-caption {
     font-size: 9px;
   }
   .mobility-grid {
@@ -1166,12 +1050,6 @@ footer {
   .rate-readout strong {
     font-size: 22px;
   }
-  footer {
-    grid-template-columns: auto 1fr;
-  }
-  footer > a {
-    grid-column: 2;
-  }
   .proof-layout {
     grid-template-columns: 230px 1fr;
   }
@@ -1182,9 +1060,6 @@ footer {
   }
   .hero-side {
     min-width: 220px;
-  }
-  .hero .primary {
-    width: 220px;
   }
   .visual-grid,
   .experiment-grid,
@@ -1264,9 +1139,6 @@ footer {
   .conditions {
     gap: 12px;
   }
-  .visual-grid .viz-svg {
-    max-height: 440px;
-  }
   .hero h1 {
     font-size: 32px;
   }
@@ -1274,25 +1146,6 @@ footer {
 @media (max-width: 560px) {
   .app-shell {
     padding: 0 16px;
-  }
-  .site-header {
-    height: 72px;
-  }
-  .wordmark {
-    font-size: 15px;
-    letter-spacing: 1.7px;
-    gap: 8px;
-  }
-  .wordmark svg {
-    width: 26px;
-  }
-  .header-caption {
-    font-size: 0;
-    gap: 0;
-  }
-  .header-number {
-    font-size: 11px;
-    padding: 3px 8px;
   }
   .hero {
     display: block;
@@ -1321,11 +1174,6 @@ footer {
   }
   .hero-side p {
     display: none;
-  }
-  .hero .primary {
-    width: 195px;
-    padding: 12px;
-    font-size: 9px;
   }
   .live-label {
     font-size: 8px;
@@ -1533,21 +1381,6 @@ footer {
     gap: 8px;
     flex-wrap: wrap;
   }
-  .step-footer .secondary {
-    font-size: 10px;
-    padding: 8px 11px;
-  }
-  .step-footer {
-    margin: 25px 0 32px;
-  }
-  footer {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 22px 0 30px;
-  }
-  footer > a {
-    grid-column: 1;
-  }
   .mobile-break {
     display: block;
   }
@@ -1572,9 +1405,6 @@ footer {
   outline: 1px solid #65e6d040;
   outline-offset: 3px;
   border-radius: 3px;
-}
-.landscape-footer {
-  display: none;
 }
 @media (prefers-reduced-motion: reduce) {
   *,

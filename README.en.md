@@ -84,9 +84,10 @@ npm test
 npm run build
 npx playwright install chromium
 npm run test:e2e
+npm run format:check
 ```
 
-Unit tests cover analytical gradients, nondecreasing fitness, approach to stationary points, boundary stops, approximation intervals, broken assumptions, and rendering of proof equations. Desktop and mobile browser tests cover synchronized inputs, equation/diagram selection, dragging, playback, proof steps, 3D views, and comprehension questions.
+Unit tests cover analytical gradients, nondecreasing fitness, approach to stationary points, boundary stops, approximation intervals, broken assumptions, and rendering of proof equations. Desktop and mobile browser tests cover synchronized inputs, equation/diagram selection, dragging, playback, proof steps, 3D views, and comprehension questions. `npm run format:check` runs Prettier checks on source code and related files.
 
 Browser tests serve the previously built `dist` directory under `/evolution-lab/`, checking that assets load correctly from a repository subpath.
 
@@ -108,17 +109,31 @@ The footer in the published build links to the live sites for all four Labs.
 ## Development layout
 
 ```text
-src/App.tsx                         State, controls, and condition monitoring
-src/components/Visualizations.tsx   Landscapes, comparison curves, and time graphs
-src/components/MathToken.tsx        Equation/diagram selection
-src/components/SeriesChrome.tsx     Shared header and footer
-src/model/evolutionModel.ts        Fitness and analytical gradients
-src/model/fitnessTerms.ts          Educational concrete functions
-src/model/approximationModel.ts    Approximation projection and interval detection
-src/model/gradientFlow.ts          Mobility matrix, velocity, and RK4
-src/learning.ts                   Explanations and proof steps
-tests/                            Browser interaction tests
-docs/mathematics.md                Mathematical model documentation (Japanese)
+src/App.tsx                            Page layout, learning steps, display modes, and selection state
+src/constants.ts                       Initial state, thresholds, axis/term definitions, and presets
+src/selection.ts                       Selection IDs, display modes, and axis/term types
+src/learning.ts                        Learning steps, explanations, and proof steps (verified by learning.test.ts)
+src/hooks/useEvolutionSimulation.ts    Trajectory, parameter, and gradient-flow playback state
+src/hooks/useCompactLayout.ts          Viewport media-query hook for compact layouts
+src/components/panels/                 Panels for formulas, contributions, trait controls, parameters, marginals, dynamics, condition monitoring, theorem bridge, and documentation
+src/components/visualizations/         2D/3D landscapes, comparison curves, time graph, SVG helpers, and pointer dragging
+src/components/Visualizations.tsx      Barrel re-exports for visualization components and related types
+src/components/PlaybackControls.tsx    Gradient-flow play/pause, trajectory reset, and status readout
+src/components/ProofPanel.tsx          Step-by-step proof display and playback controls
+src/components/Quiz.tsx                Comprehension questions and fill-in-the-blank checks
+src/components/Slider.tsx              Shared range slider control
+src/components/MathToken.tsx           KaTeX rendering and equation/diagram selection
+src/components/SeriesChrome.tsx        Shared header and footer (paired with series-chrome.css)
+src/model/index.ts                     Barrel re-exports for model functions, types, and constants
+src/model/types.ts                     State, parameter, and sample types with defaults
+src/model/evolutionModel.ts            Fitness, analytical gradients, and marginal-benefit conditions
+src/model/fitnessTerms.ts              Educational concrete functions and derivatives
+src/model/approximationModel.ts        Approximation projection and interval detection
+src/model/gradientFlow.ts              Mobility matrix, velocity, RK4, and boundary stops
+src/model/model.test.ts                Unit tests for the mathematical model
+src/utils/format.ts                    Clamping and number formatting helpers
+tests/                                 Desktop and mobile browser interaction tests
+docs/mathematics.md                    Mathematical model documentation (Japanese)
 ```
 
 The header and footer are defined in `src/components/SeriesChrome.tsx` and `series-chrome.css`. Keep `SeriesChrome.tsx` identical across the three React apps: LYAPUNOV LAB, EVOLUTION LAB, and INVERSE LIMIT LAB. Keep `series-chrome.css` identical across all four Labs, including the static HTML app HJB LAB. Each app builds independently; synchronize all applicable copies when changing the shared design.

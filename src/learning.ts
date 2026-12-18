@@ -1,47 +1,84 @@
-import type { Selection } from "./components/Visualizations";
+import type { Mode, Selection } from "./selection";
 
-export const steps = [
-  [
-    "適応度とは何か",
-    "Fは、一定期間の利益とコストを統合して評価する量です。このモデルで何を数えるかを、まず見てみましょう。",
-  ],
-  [
-    "F の中身",
-    "共有・集団・臨場感・象徴文化の利益と、能力を維持するコスト。各項を選ぶと、数式と図の対応が見えます。",
-  ],
-  [
-    "低抽象近似",
-    "αが低く、無視する利益項が十分小さい領域では、個体・近縁中心の説明が有用な近似になり得ます。",
-  ],
-  [
-    "2本の曲線",
-    "αを右へ動かしてみましょう。ρ・σは固定したまま、完全モデルと近似の差を比べられます。",
-  ],
-  [
-    "限界利益",
-    "ある能力を少し増やしたとき、増える利益とコストを比べます。各座標の十分条件を、個別に確認しましょう。",
-  ],
-  [
-    "勾配",
-    "∇Fは、その地点でFが最も急に増える方向です。Mを変えると、実際に進む方向 ż も変わります。",
-  ],
-  [
-    "進化ダイナミクス",
-    "再生すると、3つの進化座標が ż=M∇F に沿って動きます。これは個体の意思決定を描くものではありません。",
-  ],
-  [
-    "収束",
-    "Fが増えなくなる停留点では∇F=0です。停留点集合への接近には、有界性・前方不変性などの条件も必要です。",
-  ],
-  [
-    "定理11との接続",
-    "定理11で象徴的臨場感に関わるσは、定理12ではSymの利益項へつながります。利益とコストの比較が鍵になります。",
-  ],
-  [
-    "定理12",
-    "どの項を省略できるかは、領域と重みに依存します。近似が働く範囲を、条件とともに説明できるか確認しましょう。",
-  ],
-] as const;
+export type LearningStep = {
+  title: string;
+  description: string;
+  mode: Mode;
+  select: Selection;
+};
+
+export const steps: readonly LearningStep[] = [
+  {
+    title: "適応度とは何か",
+    description:
+      "Fは、一定期間の利益とコストを統合して評価する量です。このモデルで何を数えるかを、まず見てみましょう。",
+    mode: "intuition",
+    select: "fitness",
+  },
+  {
+    title: "F の中身",
+    description:
+      "共有・集団・臨場感・象徴文化の利益と、能力を維持するコスト。各項を選ぶと、数式と図の対応が見えます。",
+    mode: "intuition",
+    select: "share",
+  },
+  {
+    title: "低抽象近似",
+    description:
+      "αが低く、無視する利益項が十分小さい領域では、個体・近縁中心の説明が有用な近似になり得ます。",
+    mode: "intuition",
+    select: "approximation",
+  },
+  {
+    title: "2本の曲線",
+    description:
+      "αを右へ動かしてみましょう。ρ・σは固定したまま、完全モデルと近似の差を比べられます。",
+    mode: "intuition",
+    select: "alpha",
+  },
+  {
+    title: "限界利益",
+    description:
+      "ある能力を少し増やしたとき、増える利益とコストを比べます。各座標の十分条件を、個別に確認しましょう。",
+    mode: "mathematics",
+    select: "cost",
+  },
+  {
+    title: "勾配",
+    description:
+      "∇Fは、その地点でFが最も急に増える方向です。Mを変えると、実際に進む方向 ż も変わります。",
+    mode: "mathematics",
+    select: "gradient",
+  },
+  {
+    title: "進化ダイナミクス",
+    description:
+      "再生すると、3つの進化座標が ż=M∇F に沿って動きます。これは個体の意思決定を描くものではありません。",
+    mode: "mathematics",
+    select: "zdot",
+  },
+  {
+    title: "収束",
+    description:
+      "Fが増えなくなる停留点では∇F=0です。停留点集合への接近には、有界性・前方不変性などの条件も必要です。",
+    mode: "mathematics",
+    select: "gradient",
+  },
+  {
+    title: "定理11との接続",
+    description:
+      "定理11で象徴的臨場感に関わるσは、定理12ではSymの利益項へつながります。利益とコストの比較が鍵になります。",
+    mode: "mathematics",
+    select: "symbolic",
+  },
+  {
+    title: "定理12",
+    description:
+      "どの項を省略できるかは、領域と重みに依存します。近似が働く範囲を、条件とともに説明できるか確認しましょう。",
+    mode: "proof",
+    select: "fitness",
+  },
+];
 
 export const explanations: Record<Selection, { name: string; text: string }> = {
   fitness: {

@@ -84,9 +84,10 @@ npm test
 npm run build
 npx playwright install chromium
 npm run test:e2e
+npm run format:check
 ```
 
-単体テストは解析勾配、適応度の非減少、停留点への接近、境界停止、近似の範囲、条件破壊、証明用数式の描画を確認します。ブラウザテストはPC・スマートフォンで、入力同期、図と数式の選択、ドラッグ、再生・停止、証明、3D、理解確認問題を操作します。
+単体テストは解析勾配、適応度の非減少、停留点への接近、境界停止、近似の範囲、条件破壊、証明用数式の描画を確認します。ブラウザテストはPC・スマートフォンで、入力同期、図と数式の選択、ドラッグ、再生・停止、証明、3D、理解確認問題を操作します。`npm run format:check` はソースコードなどのPrettier書式を確認します。
 
 ブラウザテストは事前にビルドした `dist` を `/evolution-lab/` 配下から配信し、リポジトリ名を含むURLでのアセット読み込みも確認します。
 
@@ -108,17 +109,31 @@ npm run preview
 ## 開発用の構成
 
 ```text
-src/App.tsx                         状態管理・操作・条件監視
-src/components/Visualizations.tsx   地形・比較曲線・時間グラフ
-src/components/MathToken.tsx        数式と図の選択連携
-src/components/SeriesChrome.tsx     共通ヘッダー・フッター
-src/model/evolutionModel.ts        適応度と解析勾配
-src/model/fitnessTerms.ts          教育用の具体関数
-src/model/approximationModel.ts    近似投影と範囲判定
-src/model/gradientFlow.ts          移動行列・速度・RK4
-src/learning.ts                   説明と証明の各ステップ
-tests/                            ブラウザ操作の検証
-docs/mathematics.md                数学モデルの説明
+src/App.tsx                            画面レイアウト・学習ステップ・モード・選択状態の統合
+src/constants.ts                       初期状態・閾値・軸と項の定義・プリセット
+src/selection.ts                       選択ID・表示モード・軸と項の型定義
+src/learning.ts                        学習ステップ・説明・証明の各ステップ（learning.test.ts で数式を検証）
+src/hooks/useEvolutionSimulation.ts    進化軌跡・パラメータ・勾配流再生の状態管理
+src/hooks/useCompactLayout.ts          画面幅に応じたコンパクト表示の判定
+src/components/panels/                 数式・寄与・操作・パラメータ・限界利益・力学・条件監視・定理接続・出典の各パネル
+src/components/visualizations/         2D/3D地形・比較曲線・時間グラフ・SVG補助・ドラッグ操作
+src/components/Visualizations.tsx      可視化コンポーネントと関連型の再エクスポート
+src/components/PlaybackControls.tsx    勾配流の再生・一時停止・軌跡リセット・状態表示
+src/components/ProofPanel.tsx          証明ステップの表示と自動再生
+src/components/Quiz.tsx                理解確認問題と穴埋め問題
+src/components/Slider.tsx              共通スライダー操作
+src/components/MathToken.tsx           KaTeX数式描画と図の選択連携
+src/components/SeriesChrome.tsx        共通ヘッダー・フッター（series-chrome.css と対）
+src/model/index.ts                     数理モデル関数・型・定数の再エクスポート
+src/model/types.ts                     状態・パラメータ・履歴サンプルの型と初期設定
+src/model/evolutionModel.ts            適応度・解析勾配・限界利益条件
+src/model/fitnessTerms.ts              教育用の具体関数と導関数
+src/model/approximationModel.ts        近似投影と近似範囲の判定
+src/model/gradientFlow.ts              移動行列・速度・RK4・境界停止
+src/model/model.test.ts                数理モデルの単体テスト
+src/utils/format.ts                    値の制限と数値フォーマット補助
+tests/                                 ブラウザ操作の検証（PC・スマートフォン）
+docs/mathematics.md                    数学モデルの説明
 ```
 
 ヘッダーとフッターは `src/components/SeriesChrome.tsx` と `series-chrome.css` に分離しています。`SeriesChrome.tsx` はReact製のLYAPUNOV LAB / EVOLUTION LAB / INVERSE LIMIT LABの3作品で、`series-chrome.css` は静的HTMLのHJB LABを含む4作品で同じ内容を保持します。各アプリを独立してビルドでき、共通デザインを変更するときは該当する全コピーを同期します。

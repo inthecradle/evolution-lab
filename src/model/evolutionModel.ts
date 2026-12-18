@@ -62,15 +62,16 @@ export function gradient([alpha, rho, sigma]: Vec3, p: Params): Vec3 {
  * Omitted cross-coordinate derivatives are nonnegative for nonnegative weights.
  * A failed sufficient condition does not imply that the full gradient is negative.
  */
-export function marginals([alpha, rho, sigma]: Vec3, p: Params) {
+export function marginals(z: Vec3, p: Params) {
+  const [alpha, rho, sigma] = z;
   const h = abstractionFactor(alpha);
-  const benefits = [
+  const benefits: Vec3 = [
     (p.weights[0] + p.weights[1]) * abstractionDerivative(alpha),
     p.weights[2] * h * saturationDerivative(rho),
     p.weights[3] * h * saturation(rho) * saturationDerivative(sigma),
   ];
   return benefits.map((benefit, i) => {
-    const cost = 2 * p.costs[i] * [alpha, rho, sigma][i];
+    const cost = 2 * p.costs[i] * z[i];
     return { benefit, cost, net: benefit - cost };
   });
 }

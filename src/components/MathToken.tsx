@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import katex from "katex";
-import type { Selection } from "./Visualizations";
+import type { Selection } from "../selection";
 
 export function MathText({ math }: { math: string }) {
   const html = useMemo(

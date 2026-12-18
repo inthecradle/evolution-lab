@@ -50,7 +50,7 @@ export function ProofPanel({
         </ol>
         <div className="proof-content">
           <div className="eyebrow">
-            STEP {String(proofIndex + 1).padStart(2, "0")} / 11
+            STEP {String(proofIndex + 1).padStart(2, "0")} / {proofs.length}
           </div>
           <h3>{proof.title}</h3>
           <div className="proof-math">

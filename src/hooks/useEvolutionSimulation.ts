@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { HISTORY_LIMIT, STATIONARY_GRADIENT_THRESHOLD } from "../constants";
 import {
   advance,
   defaultParams,
@@ -9,7 +10,7 @@ import {
   type Vec3,
 } from "../model";
 
-const sample = (state: Vec3, params: Params, time = 0): Sample => ({
+const createSample = (state: Vec3, params: Params, time = 0): Sample => ({
   state: [...state],
   time,
   fitness: fitnessModel(state, params).total,
@@ -22,39 +23,50 @@ export function useEvolutionSimulation(initialState: Vec3) {
     structuredClone(defaultParams),
   );
   const [history, setHistory] = useState<Sample[]>(() => [
-    sample(initialState, defaultParams),
+    createSample(initialState, defaultParams),
   ]);
+  const paramsRef = useRef(params);
+  paramsRef.current = params;
   const historyRef = useRef(history);
   const originRef = useRef<Vec3>([...initialState]);
   const [running, setRunning] = useState(false);
   const [boundary, setBoundary] = useState(false);
   const current = history[history.length - 1];
 
-  function restart(state: Vec3, nextParams: Params = params) {
+  const restart = useCallback((state: Vec3, nextParams?: Params) => {
+    const resolvedParams = nextParams ?? paramsRef.current;
     setRunning(false);
     setBoundary(false);
-    const next = [sample(state, nextParams)];
+    const next = [createSample(state, resolvedParams)];
     originRef.current = [...state];
     historyRef.current = next;
     setHistory(next);
-  }
+  }, []);
 
-  function configure(state: Vec3, nextParams: Params) {
-    setParams(nextParams);
-    restart(state, nextParams);
-  }
+  const configure = useCallback(
+    (state: Vec3, nextParams: Params) => {
+      paramsRef.current = nextParams;
+      setParams(nextParams);
+      restart(state, nextParams);
+    },
+    [restart],
+  );
 
-  function changeParams(nextParams: Params) {
-    configure(current.state, nextParams);
-  }
+  const changeParams = useCallback(
+    (nextParams: Params) => {
+      const latest = historyRef.current[historyRef.current.length - 1];
+      configure(latest.state, nextParams);
+    },
+    [configure],
+  );
 
-  function reset() {
+  const reset = useCallback(() => {
     configure(initialState, structuredClone(defaultParams));
-  }
+  }, [configure, initialState]);
 
-  function resetTrajectory() {
+  const resetTrajectory = useCallback(() => {
     restart(originRef.current);
-  }
+  }, [restart]);
 
   useEffect(() => {
     if (!running) return;
@@ -69,17 +81,26 @@ export function useEvolutionSimulation(initialState: Vec3) {
         const previous = historyRef.current;
         const latest = previous[previous.length - 1];
         // Half-speed playback; model time and dF/dt retain their original units.
-        const next = advance(
-          latest.state,
-          params,
-          Math.min(accumulated, 0.05) * 0.5,
-        );
+        let next: ReturnType<typeof advance>;
+        try {
+          next = advance(
+            latest.state,
+            params,
+            Math.min(accumulated, 0.05) * 0.5,
+          );
+        } catch (error) {
+          if (error instanceof RangeError) {
+            setRunning(false);
+            return;
+          }
+          throw error;
+        }
         accumulated = 0;
         if (next.elapsed > 0) {
           const updated = [
             ...previous,
-            sample(next.state, params, latest.time + next.elapsed),
-          ].slice(-1800);
+            createSample(next.state, params, latest.time + next.elapsed),
+          ].slice(-HISTORY_LIMIT);
           historyRef.current = updated;
           setHistory(updated);
         }
@@ -88,7 +109,10 @@ export function useEvolutionSimulation(initialState: Vec3) {
           setRunning(false);
           return;
         }
-        if (Math.hypot(...flow(next.state, params).gradient) < 1e-5) {
+        if (
+          Math.hypot(...flow(next.state, params).gradient) <
+          STATIONARY_GRADIENT_THRESHOLD
+        ) {
           setRunning(false);
           return;
         }
